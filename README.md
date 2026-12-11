@@ -107,61 +107,11 @@ npm run typecheck
 npm run build
 ```
 
-### Pull requests
+See [CONTRIBUTING.md](CONTRIBUTING.md) for branching, versioning, commit message, and release rules.
 
-`main` is protected. Create a branch for every change and open a pull request; direct pushes and force pushes are blocked.
+## Releases
 
-Every pull request must bump the version in `package.json` and refresh `package-lock.json`:
-
-```bash
-npm version patch --no-git-tag-version
-npm install --package-lock-only
-```
-
-The CI workflow runs typecheck, tests on Node.js 22/24/26, build, dependency audit, and checks that the version is:
-
-- greater than the version on `main`
-- greater than the latest version on npm
-- not already published on npm
-
-This prevents two pull requests from publishing the same version. If another pull request merged first, rebase on `main` and bump the version again.
-
-### Releases
-
-Merging a pull request into `main` publishes the new version to npm automatically (`.github/workflows/publish.yaml`) with provenance. Publishing uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), so no long-lived npm token is stored in the repository.
-
-### Maintainers
-
-Configure trusted publishing once on npmjs.com under the package's **Settings > Trusted Publisher**:
-
-- Organization or user: `marcelowa`
-- Repository: `promise-all-properties`
-- Workflow filename: `publish.yaml`
-- Environment name: leave empty
-- Allowed actions: enable `npm publish`
-
-The workflow needs npm CLI 11.5.1 or newer, which the Node.js 24 release job provides.
-
-Protect `main` (one-time setup, requires admin access):
-
-```bash
-gh api --method PUT repos/marcelowa/promise-all-properties/branches/main/protection \
-  --input .github/branch-protection.json
-```
-
-### Contributions:
-
-PR's are welcome just make sure the the PR is squashed (one commit) and the commit messages starts with one of the following prefixes:
-
-`[INITIAL]`: The initial commit  
-`[FEAT]`: Only changes that creating new features or modofying existing features, that are not bug fixes  
-`[FIX]`: Only bug fixes  
-`[DOCS]`: Only Documentation changes  
-`[STYLE]`: Only changes that do not affect the meaning of the code (white-space, formatting, missing semi-colons, etc)  
-`[REFACTOR]`: Only code changes that are neither fixes or features  
-`[TEST]`: Only changes that are adding new tests or modifying existing tests  
-`[TOOLS]`: Only changes that affect external processeses like build tools, dev tools, auxiliary tools and libraries such as documentation generation  
-`[CLEANUP]`: Only code removal: code lines, comment lines or files without affecting the project whatsoever
+Release notes are published on the [GitHub Releases](https://github.com/marcelowa/promise-all-properties/releases) page. Each release is also published to npm with provenance.
 
 ## License
 

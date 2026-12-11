@@ -14,10 +14,11 @@ permissions:
 
 jobs:
   publish:
-    name: Publish to npm
+    name: Publish release
     runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
     permissions:
-      contents: read
+      contents: write
       id-token: write
     steps:
       - name: Checkout repository
@@ -40,5 +41,21 @@ jobs:
       - name: Verify package contents
         run: npm pack --dry-run
       # Trusted publishing uses GitHub OIDC, so no NPM_TOKEN is required.
-      - name: Publish
+      - name: Publish to npm
         run: npm publish --provenance --access public
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          TAG="v$VERSION"
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "GitHub release $TAG already exists; skipping."
+            exit 0
+          fi
+
+          gh release create "$TAG" \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --generate-notes
