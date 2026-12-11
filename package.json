@@ -1,11 +1,15 @@
 {
   "name": "promise-all-properties",
-  "version": "6.0.2",
+  "version": "6.0.3",
   "description": "A helper function that recevies an object with a promise in each property and returns a promise that resolves to an object with the same properties and the resolved values of the promises",
   "type": "module",
   "main": "./lib/cjs/promiseAllProperties.cjs",
   "module": "./lib/esm/promiseAllProperties.js",
   "types": "./lib/esm/promiseAllProperties.d.ts",
+  "files": [
+    "lib"
+  ],
+  "sideEffects": false,
   "exports": {
     ".": {
       "require": "./lib/cjs/promiseAllProperties.cjs",
@@ -16,10 +20,11 @@
   "scripts": {
     "clean": "rm -rf lib",
     "build:esm": "tsc --project tsconfig.esm.json",
-    "build:cjs": "tsc --project tsconfig.cjs.json && renamer --find js --replace cjs \"./lib/cjs/**/*\"",
+    "build:cjs": "tsc --project tsconfig.cjs.json && node scripts/rename-cjs.mjs",
     "build": "npm run clean && npm run build:esm && npm run build:cjs",
-    "test": "jest --verbose",
-    "test:watch": "jest --watch --verbose",
+    "typecheck": "tsc --project tsconfig.test.json",
+    "test": "node --test test/namedImport.spec.ts test/promiseAllProperties.spec.ts",
+    "test:watch": "node --test --watch test/namedImport.spec.ts test/promiseAllProperties.spec.ts",
     "prepublishOnly": "npm run build"
   },
   "repository": {
@@ -29,29 +34,7 @@
   "author": "Marcelo Waisman",
   "license": "Unlicense",
   "devDependencies": {
-    "@jest/globals": "^30.5.2",
-    "@types/jest": "^30.0.0",
-    "@types/node": "^25.9.9",
-    "jest": "^30.5.2",
-    "renamer": "^5.0.3",
-    "ts-jest": "^29.4.15",
-    "tslib": "^2.9.1",
-    "tsutils": "^3.21.0",
-    "typescript": "^5.9.3"
-  },
-  "overrides": {
-    "@babel/core": "^7.29.13",
-    "baseline-browser-mapping": "^2.11.37",
-    "brace-expansion": "^5.0.13",
-    "browserslist": "^4.29.5",
-    "glob": "^14.0.6",
-    "handlebars": "^4.7.10",
-    "js-yaml": "^3.15.2",
-    "minimatch": "^11.0.8",
-    "picomatch": "^4.0.7",
-    "micromatch": {
-      "picomatch": "^2.3.2"
-    },
-    "test-exclude": "^8.0.0"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
   }
 }

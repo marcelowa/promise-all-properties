@@ -1,5 +1,9 @@
-import { describe, it, expect } from '@jest/globals';
-import promiseAllProperties, { promiseAllSettledProperties } from '../src/promiseAllProperties.js';
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+import promiseAllProperties, { promiseAllSettledProperties } from '../src/promiseAllProperties.ts';
+
+const INVALID_INPUT_MESSAGE = 'The input argument must be a plain object';
 
 describe('promiseAllProperties', () => {
   describe('validate rejections', () => {
@@ -20,24 +24,24 @@ describe('promiseAllProperties', () => {
       ];
 
       for (const promise of promises) {
-        await expect(promise).rejects.toThrow('The input argument must be a plain object');
+        await assert.rejects(promise, { name: 'TypeError', message: INVALID_INPUT_MESSAGE });
       }
     });
 
     it('should not reject if the input object contains a non promise property', async () => {
       const result = await promiseAllProperties({ x: 1 });
-      expect(result).toEqual({ x: 1 });
+      assert.deepEqual(result, { x: 1 });
     });
   });
 
   describe('the input is an empty object', () => {
     it('should return a promise', () => {
-      expect(promiseAllProperties({})).toBeInstanceOf(Promise);
+      assert.ok(promiseAllProperties({}) instanceof Promise);
     });
 
     it('should return a promise that resolves to an object', async () => {
       const result = await promiseAllProperties({});
-      expect(typeof result).toBe('object');
+      assert.equal(typeof result, 'object');
     });
   });
 
@@ -48,7 +52,7 @@ describe('promiseAllProperties', () => {
         secondPromise: Promise.resolve('result of second promise'),
       };
       const result = await promiseAllProperties(promisesObject);
-      expect(result).toEqual({
+      assert.deepEqual(result, {
         firstPromise: 'result of first promise',
         secondPromise: 'result of second promise',
       });
@@ -59,7 +63,10 @@ describe('promiseAllProperties', () => {
         firstPromise: Promise.resolve('result of first promise'),
         secondPromise: Promise.reject('error in the second promise'),
       };
-      await expect(promiseAllProperties(promisesObject)).rejects.toMatch(/error in the second promise/);
+      await assert.rejects(
+        promiseAllProperties(promisesObject),
+        /error in the second promise/
+      );
     });
   });
 
@@ -123,24 +130,24 @@ describe('promiseAllSettledProperties', () => {
       ];
 
       for (const promise of promises) {
-        await expect(promise).rejects.toThrow('The input argument must be a plain object');
+        await assert.rejects(promise, { name: 'TypeError', message: INVALID_INPUT_MESSAGE });
       }
     });
 
     it('should not reject if the input object contains a non promise property', async () => {
       const result = await promiseAllSettledProperties({ x: 1 });
-      expect(result).toEqual({ x: { status: 'fulfilled', value: 1 } });
+      assert.deepEqual(result, { x: { status: 'fulfilled', value: 1 } });
     });
   });
 
   describe('the input is an empty object', () => {
     it('should return a promise', () => {
-      expect(promiseAllSettledProperties({})).toBeInstanceOf(Promise);
+      assert.ok(promiseAllSettledProperties({}) instanceof Promise);
     });
 
     it('should return a promise that resolves to an object', async () => {
       const result = await promiseAllSettledProperties({});
-      expect(typeof result).toBe('object');
+      assert.equal(typeof result, 'object');
     });
   });
 
@@ -155,7 +162,7 @@ describe('promiseAllSettledProperties', () => {
         fourthPromise: Promise.reject(secondRejection),
       };
       const result = await promiseAllSettledProperties(promisesObject);
-      expect(result).toEqual({
+      assert.deepEqual(result, {
         firstPromise: { status: 'fulfilled', value: 'result of first promise' },
         secondPromise: { status: 'fulfilled', value: 'result of second promise' },
         thirdPromise: { status: 'rejected', reason: firstRejection },

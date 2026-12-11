@@ -1,0 +1,117 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  merge_group:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22.x, 24.x, 26.x]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Run tests
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  version:
+    name: Version check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: Verify the version is new and consistent
+        env:
+          BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          BASE_VERSION=$(git show FETCH_HEAD:package.json | node -p "JSON.parse(require('node:fs').readFileSync(0, 'utf8')).version")
+          echo "Base branch version: $BASE_VERSION"
+          BASE_VERSION="$BASE_VERSION" node scripts/check-version.mjs
+
+  package:
+    name: Package check
+    runs-on: ubuntu-latest
+    needs: [test]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Build
+        run: npm run build
+      - name: Verify tarball contents
+        run: npm pack --dry-run
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Use Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+  ci-success:
+    name: CI success
+    runs-on: ubuntu-latest
+    needs: [test, version, package, audit]
+    if: always()
+    steps:
+      - name: Verify all jobs passed
+        env:
+          TEST_RESULT: ${{ needs.test.result }}
+          VERSION_RESULT: ${{ needs.version.result }}
+          PACKAGE_RESULT: ${{ needs.package.result }}
+          AUDIT_RESULT: ${{ needs.audit.result }}
+        run: |
+          echo "test: $TEST_RESULT"
+          echo "version: $VERSION_RESULT"
+          echo "package: $PACKAGE_RESULT"
+          echo "audit: $AUDIT_RESULT"
+
+          for result in "$TEST_RESULT" "$VERSION_RESULT" "$PACKAGE_RESULT" "$AUDIT_RESULT"; do
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              echo "::error::One or more required jobs did not succeed."
+              exit 1
+            fi
+          done

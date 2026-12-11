@@ -1,5 +1,7 @@
-import { describe, it, expect } from '@jest/globals';
-import { promiseAllProperties } from '../src/promiseAllProperties.js';
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { promiseAllProperties } from '../src/promiseAllProperties.ts';
 
 describe('named export', () => {
   it('should be able to use named import', async () => {
@@ -8,7 +10,7 @@ describe('named export', () => {
       b: Promise.resolve(2 as const),
     });
 
-    expect(a).toBe(1);
-    expect(b).toBe(2);
+    assert.equal(a, 1);
+    assert.equal(b, 2);
   });
 });
