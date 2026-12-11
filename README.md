@@ -128,15 +128,19 @@ This prevents two pull requests from publishing the same version. If another pul
 
 ### Releases
 
-Merging a pull request into `main` publishes the new version to npm automatically (`.github/workflows/publish.yaml`) with provenance. The repository needs an `NPM_TOKEN` secret with permission to publish the package.
+Merging a pull request into `main` publishes the new version to npm automatically (`.github/workflows/publish.yaml`) with provenance. Publishing uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers), so no long-lived npm token is stored in the repository.
 
 ### Maintainers
 
-Create the npm token and store it as a repository secret:
+Configure trusted publishing once on npmjs.com under the package's **Settings > Trusted Publisher**:
 
-```bash
-gh secret set NPM_TOKEN --repo marcelowa/promise-all-properties
-```
+- Organization or user: `marcelowa`
+- Repository: `promise-all-properties`
+- Workflow filename: `publish.yaml`
+- Environment name: leave empty
+- Allowed actions: enable `npm publish`
+
+The workflow needs npm CLI 11.5.1 or newer, which the Node.js 24 release job provides.
 
 Protect `main` (one-time setup, requires admin access):
 
